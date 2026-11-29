@@ -1,0 +1,37 @@
+⚠️ IPS 格式說明（重要，唔好用錯 patch 工具）⚠️
+
+《Rejoice 亞蕾莎王國的彼方》嘅 TC / SC 漢化補丁
+（Rejoice_TC_v2.0.ips / Rejoice_SC_v2.0.ips）
+【唔係標準 IPS 格式】。
+
+標準 IPS 記錄格式係：
+    3 bytes offset (24-bit big-endian)
+    2 bytes length
+    N bytes data
+    （length == 0 代表 RLE：2 bytes count + 1 byte value）
+    最後 3 bytes = "EOF"
+
+但呢兩個補丁嘅 offset 欄位【只有 3 bytes 唔係 4 bytes】：
+    3 bytes offset (24-bit big-endian)   <-- 一樣係 3 bytes
+    2 bytes length
+    N bytes data
+    （length == 0 代表 RLE：2 bytes count + 1 byte value）
+    最後 3 bytes = "EOF"
+
+即係話：如果你用「標準 4-byte offset」嘅 parser 去解，
+records 會 parse 歪，補丁會打錯位置（通常表現為遊戲爆機或者
+畫面全毀）。用 3-byte offset 解就完全啱：
+    - 兩個補丁都係 2723 條記錄
+    - parse 完剛好停喺 "EOF"（完全吻合，冇多冇少）
+    - 最尾 offset = 0x3FFFE0，所以 ROM 由 2 MB 擴到 4 MB
+
+所以：
+· Floating IPS / Lunar IPS 等「標準」patcher 可能會打歪，
+  請先用 patches\ips_tool.py 試；如果唔 work 就唔好靠佢。
+· patches\ips_tool.py 已經內建正確嘅 3-byte offset + RLE 解析，
+  唔使任何第三方軟件。
+· 附帶嘅 .tbl 係字碼表（對照 / 二次翻譯用），唔係打補丁必需品。
+
+驗證（打完之後應該係）：
+  TC: 4,194,304 bytes, CRC32 8a35a80a, SHA256 00d6eb22...fdc8b
+  SC: 4,194,304 bytes, CRC32 7ad0d679, SHA256 c1c4fe79...c61da

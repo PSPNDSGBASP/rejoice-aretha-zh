@@ -1,0 +1,9 @@
+《Rejoice - 亞蕾莎王國的彼方》（Rejoice - Aretha Oukoku no Kanata）
+繁體中文 / 简体中文 漢化補丁 v2.0
+
+移植、工具、驗證、發佈：Ashley Yan
+補丁作者：補丁原作者（v2.0）
+移植框架：snesrecomp (RetroPortingToolKit)
+
+授權：CC BY-NC-SA 4.0
+本 repo 不含任何 ROM 內容。
