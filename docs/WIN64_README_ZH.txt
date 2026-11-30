@@ -25,14 +25,13 @@ keybinds.ini               手掣按鍵設定
 mods/                      Mod 載入器目錄（暫時冇嘢）
 roms/                      【故意留空】放打好補丁嘅 ROM
 patches/                   漢化 IPS 補丁 + 打補丁工具（唔使第三方軟件）
-  Rejoice_TC_v2.0.ips        繁體中文補丁（原始版 / absolute offset）
-  Rejoice_SC_v2.0.ips        簡體中文補丁（原始版 / absolute offset）
-                             Floating IPS、Lunar IPS 等免費 patch 工具）
+  Rejoice_TC_v2.0.ips        繁體中文補丁
+  Rejoice_SC_v2.0.ips        簡體中文補丁
   Rejoice_TC_v2.0.tbl        繁體中文字碼表（參考用）
   Rejoice_SC_v2.0.tbl        簡體中文字碼表（參考用）
-  ips_tool.py                打補丁工具（支援本遊戲嘅 3-byte offset IPS）
+  ips_tool.py                打補丁工具（無任何 dependency）
   打補丁.bat                 一鍵打補丁（Windows，需要 Python 3）
-  IPS格式說明.txt            ⚠️ 必讀：呢個 IPS 唔係標準格式
+  IPS格式說明.txt            補丁格式 + 點樣打
 screenshots/               繁 / 簡 對照截圖
 開始遊戲.bat                開始遊戲
 README_ZH.txt               本文件
