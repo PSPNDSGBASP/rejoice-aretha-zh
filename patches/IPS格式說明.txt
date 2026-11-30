@@ -1,32 +1,43 @@
-IPS 格式說明（兩種版本，唔好用錯）
+IPS 格式說明（重要：睇清楚邊個檔案配邊個工具）
 
-《Rejoice 亞蕾莎王國的彼方》TC / SC 漢化補丁有兩個版本：
+《Rejoice 亞蕾莎王國的彼方》TC / SC 漢化補丁，主打版本用嘅係
+「3-byte big-endian offset = 目標檔案內的絕對位置（absolute）」。
 
-  Rejoice_TC_v2.0.ips        Rejoice_SC_v2.0.ips         <-- 原始版（absolute offset）
-  Rejoice_TC_v2.0_std.ips    Rejoice_SC_v2.0_std.ips     <-- 標準版（relative offset）
+呢個唔單止係「可以」，而係所有主流 patch 工具都用 absolute：
 
-點解要分兩種？
+  工具                        offset 語義        實測
+  ROM Patcher JS (網頁版)      absolute           ✅ 打得啱
+  Flips (Alcaro, Windows/Linux) absolute          ✅
+  Lunar IPS                    absolute           ✅
+  Mednafen IPSPatcher          absolute           ✅
+  fceugx / mGBA / VBA          absolute           ✅
+  ravener/ips-patcher (Python) absolute           ✅
 
-標準 IPS 格式（Floating IPS / Lunar IPS / 網上免費 patch 工具都係咁），
-每條記錄嘅 offset 係「相對上一次記錄嘅位移 delta」，唔係絕對位置。
+所以：用 ROM Patcher JS / Flips / Lunar IPS 等工具，
+     直接用Rejoice_TC_v2.0.ips / Rejoice_SC_v2.0.ips 就行，唔使轉。
 
-而原始嗰兩個 .ips 用嘅係「絕對位置 absolute offset」。
-所以用標準 patcher 打原始版 → 位移會累積錯亂，ROM 會打壞：
-會變成 3,937,041 bytes（唔係 4,194,304），CRC32 / SHA256 都對唔上。
+◆ 附帶嘅 *_delta.ips 係咩？
 
-所以：
-· 想用 Floating IPS / Lunar IPS（免費網站、GUI 工具）→ 用 *_std.ips
-· 想用命令行 / 自己寫工具 → 用 patches\ips_tool.py
-  （佢會自動判斷 offset 類型，兩種都支援，唔使任何第三方軟件）
+  Rejoice_TC_v2.0_delta.ips / Rejoice_SC_v2.0_delta.ips
+  → 用「相對位移（delta）」記錄 offset，即係每條記錄相對於上一條記錄嘅位移。
+  → 只有極少數會做 offset 累加嘅工具先食到，主流工具食唔到。
+  → 主流工具用 delta 版會整壞（ROM 唔會擴容，checksum 對唔上）。
+  → 保留喺度只為方便特殊工具 / 研究用，**一般用家唔使理**。
 
-ips_tool.py apply 完會自動驗證（標題 REJOICE + 4 MB + ROM size byte 0x0C）。
+IPS 記錄格式（兩種 offset 語義，格式一樣）：
 
-標準 IPS 記錄格式：
     3 bytes offset (24-bit big-endian)
     2 bytes length
     N bytes data
     （length == 0 代表 RLE：2 bytes count + 1 byte value）
     頭 5 bytes = "PATCH"，最後 3 bytes = "EOF"
+
+◆ 唔想用 patch 工具？用 ips_tool.py（無任何 dependency，python3 就行）
+
+    python3 ips_tool.py apply "原版.sfc" Rejoice_TC_v2.0.ips 輸出.sfc
+
+  佢會自動判斷 absolute / delta 兩種 offset，兩邊都支援，
+  打之前亦會驗 ROM 標題、容量同 SNES checksum。
 
 驗證（打完之後應該係）：
   TC: 4,194,304 bytes, CRC32 8a35a80a, SHA256 00d6eb22...fdc8b

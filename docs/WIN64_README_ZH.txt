@@ -63,15 +63,15 @@ README_ZH.txt               本文件
   方法 B（command line）：
     python patches\ips_tool.py apply "原版.sfc" patches\Rejoice_TC_v2.0.ips 出爐.sfc
     python patches\ips_tool.py apply "原版.sfc" patches\Rejoice_SC_v2.0.ips 出爐.sfc
-  方法 C（用 Floating IPS / Lunar IPS 等免費 patch 工具）：
-    一定要揀 *_std.ips 嗰兩個檔案（標準 relative offset 格式）。
-    原始嘅 .ips 係 absolute offset 格式，用標準 patcher 會打歪
-    （ROM 會變成 3,937,041 bytes，CRC32 / SHA256 都對唔上）。
-    詳情見 patches\IPS格式說明.txt。
+  方法 C（用 ROM Patcher JS / Flips / Lunar IPS 等免費 patch 工具）：
+    直接用 patches\Rejoice_TC_v2.0.ips / Rejoice_SC_v2.0.ips 就行，
+    唔使轉格式 —— 呢啲工具全部用 absolute offset，同我哋嘅補丁一致。
+    （patches\入面另外嗰兩個 *_delta.ips 係 delta 版，只有極少數特殊工具
+      先食到，一般用家唔使理，詳見 patches\IPS格式說明.txt）
 
   ⚠️ 補丁會將 ROM 由 2 MB 擴容到 4 MB（新增嘅 2 MB 係漢化用嘅
   動態字型引擎同字模），並修正 SNES 校驗碼。
-  兩種 offset 格式嘅補丁打出嚟嘅 ROM 完全 byte-identical，隨便用邊個都得。
+  （附帶嘅 *_delta.ips 打出嚟嘅 ROM 一樣，但主流工具唔食得，唔好揀錯。）
 
 第三步：放 ROM 落 roms\ 然後開始遊戲
   將打好補丁嘅 ROM 改名、放入 roms\ 資料夾：
