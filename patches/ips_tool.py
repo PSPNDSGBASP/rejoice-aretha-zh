@@ -1,14 +1,24 @@
 #!/usr/bin/env python3
 """IPS patch applier for the Rejoice Chinese patches (TC / SC).
 
-IMPORTANT -- these .ips files are NOT standard 4-byte-offset IPS:
-they use a 3-byte big-endian offset + 2-byte length + payload.
-A size field of 0x0000 means an RLE record: 2-byte count + 1-byte value.
-The file still starts with the ASCII "PATCH" and ends with "EOF".
+Two flavours of patch are supported and auto-detected:
+
+  * absolute-offset IPS  (Rejoice_TC_v2.0.ips / Rejoice_SC_v2.0.ips)
+      every record carries an ABSOLUTE 24-bit address.
+  * standard IPS         (Rejoice_TC_v2.0_std.ips / Rejoice_SC_v2.0_std.ips)
+      every record carries a RELATIVE 24-bit delta -- this is what
+      Floating IPS / Lunar IPS expect.
+
+Record layout in both cases:
+    3 bytes offset (24-bit big-endian)
+    2 bytes length
+    N bytes data
+    length == 0 means an RLE record: 2 bytes count + 1 byte value
+    file starts with "PATCH" and ends with "EOF"
 
 Usage:
     python3 ips_tool.py apply <base.sfc> <patch.ips> <out.sfc>
-    python3 ips_tool.py info <patch.ips>
+    python3 ips_tool.py info  <patch.ips>
 """
 import hashlib
 import sys
@@ -36,7 +46,7 @@ def parse_ips(path):
         else:
             data = d[i:i + size]
             i += size
-        if len(data) != size and size:
+        if size and len(data) != size:
             raise ValueError("truncated record at 0x%06X" % off)
         recs.append((off, data))
     else:
@@ -44,16 +54,40 @@ def parse_ips(path):
     return recs, d
 
 
-def apply_ips_3byte(base, path):
-    recs, _ = parse_ips(path)
+def build(base, recs, relative):
     out = bytearray(base)
+    prev = 0
     maxend = 0
     for off, data in recs:
-        out[off:off + len(data)] = data
-        maxend = max(maxend, off + len(data))
+        addr = ((prev + off) & 0xFFFFFF) if relative else off
+        out[addr:addr + len(data)] = data
+        maxend = max(maxend, addr + len(data))
+        prev = addr
     if maxend > len(out):
         out.extend(b"\x00" * (maxend - len(out)))
     return bytes(out)
+
+
+def looks_valid(rom):
+    """Sanity check for a patched Rejoice ROM."""
+    if len(rom) != 4 * 1024 * 1024:
+        return False
+    if rom[0x7FC0:0x7FC7] != b"REJOICE":
+        return False
+    if rom[0x7FD7] != 0x0C:          # ROM size byte: 4 MB
+        return False
+    comp = int.from_bytes(rom[0x7FDC:0x7FDE], "big")
+    cs = int.from_bytes(rom[0x7FDE:0x7FE0], "big")
+    return (comp ^ cs) == 0xFFFF
+
+
+def apply_ips(base, path):
+    recs, _ = parse_ips(path)
+    for relative in (False, True):
+        rom = build(base, recs, relative)
+        if looks_valid(rom):
+            return rom, ("relative" if relative else "absolute")
+    return build(base, recs, False), "absolute"
 
 
 def digests(data):
@@ -73,9 +107,10 @@ def main():
     cmd = sys.argv[1]
     if cmd == "apply":
         base = open(sys.argv[2], "rb").read()
-        out = apply_ips_3byte(base, sys.argv[3])
-        open(sys.argv[4], "wb").write(out)
-        d = digests(out)
+        rom, mode = apply_ips(base, sys.argv[3])
+        open(sys.argv[4], "wb").write(rom)
+        d = digests(rom)
+        print("patch mode: %s offsets" % mode)
         print("wrote %s size=%d crc32=%s sha256=%s" %
               (sys.argv[4], d["size"], d["crc32"], d["sha256"]))
     elif cmd == "info":

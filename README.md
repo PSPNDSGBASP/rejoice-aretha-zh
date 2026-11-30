@@ -29,15 +29,27 @@
 ⚠️ 如果你手上嘅 dump 係 `.smc` 有檔頭版本（1,572,864 + 512 = 1,573,376 bytes）或者
 CRC32 對唔上，補丁會打歪 —— 請先搵返無檔頭 LoROM 版本。
 
-## 2. ⚠️ 呢個 IPS 唔係標準格式（必讀）
+## 2. ⚠️ 補丁有兩個版本（offset 格式唔同）
 
-呢兩個 `.ips` **唔係**標準 IPS（標準係 4-byte offset）。佢哋用：
+| 檔案 | offset 格式 | 適合邊個工具 |
+|---|---|---|
+| `Rejoice_TC_v2.0.ips` / `Rejoice_SC_v2.0.ips` | **absolute**（絕對位置） | 本 repo 嘅 `ips_tool.py` |
+| `Rejoice_TC_v2.0_std.ips` / `Rejoice_SC_v2.0_std.ips` | **relative**（相對位移，標準 IPS） | **Floating IPS / Lunar IPS / 網上免費 patch 工具** |
+
+標準 IPS 每條記錄嘅 offset 係「相對上一次記錄嘅位移 delta」，而原始嗰兩個 `.ips`
+用嘅係「絕對位置」。所以用標準 patcher 打原始版 → 位移累積錯亂，ROM 會打壞
+（變成 3,937,041 bytes，CRC32 / SHA256 都對唔上）。
+
+✅ **想用免費 patch 網站 / GUI 工具 → 揀 `_std.ips` 嗰兩個檔案。**
+兩種格式打出嚟嘅 ROM **byte-identical**。
+
+記錄格式（兩者相同）：
 
 - 3-byte big-endian offset
 - 2-byte length + payload（length == 0 → RLE：2-byte count + 1-byte value）
 - 頭 5 bytes `PATCH`、尾 3 bytes `EOF`
 
-Floating IPS / Lunar IPS **會 parse 歪**。想用本 repo 嘅 `patches/ips_tool.py`（無任何 dependency）。
+`patches/ips_tool.py`（無任何 dependency）會**自動判斷** offset 類型，兩種都支援。
 
 詳見 `patches/IPS格式說明.txt`。
 
@@ -97,7 +109,7 @@ Release 有 `rejoice-zh-win64-2lang-norom.zip`（**唔包含任何 ROM**）。
 
 | 路徑 | 內容 |
 |---|---|
-| `patches/` | TC / SC 兩個 IPS 補丁、字碼表 `.tbl`、`ips_tool.py`、`IPS格式說明.txt` |
+| `patches/` | TC / SC 兩個 IPS 補丁（absolute）+ 兩個標準版（relative, `_std.ips`）、字碼表 `.tbl`、`ips_tool.py`、`IPS格式說明.txt` |
 | `docs/` | Windows 版說明、驗證記錄、截圖 |
 | `release/` | 免 ROM 版 Windows x64 zip（Release asset） |
 

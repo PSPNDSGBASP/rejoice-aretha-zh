@@ -25,8 +25,11 @@ keybinds.ini               手掣按鍵設定
 mods/                      Mod 載入器目錄（暫時冇嘢）
 roms/                      【故意留空】放打好補丁嘅 ROM
 patches/                   漢化 IPS 補丁 + 打補丁工具（唔使第三方軟件）
-  Rejoice_TC_v2.0.ips        繁體中文補丁
-  Rejoice_SC_v2.0.ips        簡體中文補丁
+  Rejoice_TC_v2.0.ips        繁體中文補丁（原始版 / absolute offset）
+  Rejoice_SC_v2.0.ips        簡體中文補丁（原始版 / absolute offset）
+  Rejoice_TC_v2.0_std.ips    繁體中文補丁（標準版 / relative offset，可直接用
+                             Floating IPS、Lunar IPS 等免費 patch 工具）
+  Rejoice_SC_v2.0_std.ips    簡體中文補丁（標準版 / relative offset，同上）
   Rejoice_TC_v2.0.tbl        繁體中文字碼表（參考用）
   Rejoice_SC_v2.0.tbl        簡體中文字碼表（參考用）
   ips_tool.py                打補丁工具（支援本遊戲嘅 3-byte offset IPS）
@@ -60,11 +63,15 @@ README_ZH.txt               本文件
   方法 B（command line）：
     python patches\ips_tool.py apply "原版.sfc" patches\Rejoice_TC_v2.0.ips 出爐.sfc
     python patches\ips_tool.py apply "原版.sfc" patches\Rejoice_SC_v2.0.ips 出爐.sfc
-  方法 C（用你自己鍾意嘅 patch 工具）：
-    可以，但要讀 patches\IPS格式說明.txt 先。
+  方法 C（用 Floating IPS / Lunar IPS 等免費 patch 工具）：
+    一定要揀 *_std.ips 嗰兩個檔案（標準 relative offset 格式）。
+    原始嘅 .ips 係 absolute offset 格式，用標準 patcher 會打歪
+    （ROM 會變成 3,937,041 bytes，CRC32 / SHA256 都對唔上）。
+    詳情見 patches\IPS格式說明.txt。
 
   ⚠️ 補丁會將 ROM 由 2 MB 擴容到 4 MB（新增嘅 2 MB 係漢化用嘅
   動態字型引擎同字模），並修正 SNES 校驗碼。
+  兩種 offset 格式嘅補丁打出嚟嘅 ROM 完全 byte-identical，隨便用邊個都得。
 
 第三步：放 ROM 落 roms\ 然後開始遊戲
   將打好補丁嘅 ROM 改名、放入 roms\ 資料夾：
