@@ -1,46 +1,33 @@
-IPS 格式說明（重要：睇清楚邊個檔案配邊個工具）
+IPS 補丁說明
 
-《Rejoice 亞蕾莎王國的彼方》TC / SC 漢化補丁，主打版本用嘅係
-「3-byte big-endian offset = 目標檔案內的絕對位置（absolute）」。
+《Rejoice 亞蕾莎王國的彼方》TC / SC 漢化補丁格式：
 
-呢個唔單止係「可以」，而係所有主流 patch 工具都用 absolute：
+  3 bytes  offset  （24-bit big-endian，目標 ROM 內的絕對位置）
+  2 bytes  length
+  N bytes  data
+  （length == 0 代表 RLE：2 bytes count + 1 byte value）
+  頭 5 bytes = "PATCH"，最後 3 bytes = "EOF"
 
-  工具                        offset 語義        實測
-  ROM Patcher JS (網頁版)      absolute           ✅ 打得啱
-  Flips (Alcaro, Windows/Linux) absolute          ✅
-  Lunar IPS                    absolute           ✅
-  Mednafen IPSPatcher          absolute           ✅
-  fceugx / mGBA / VBA          absolute           ✅
-  ravener/ips-patcher (Python) absolute           ✅
+offset 係絕對位置，所以所有主流 patch 工具都可以直接用：
+ROM Patcher JS、Flips、Lunar IPS、Mednafen、fceugx、mGBA/VBA 等等
+（以上工具全部用 absolute offset 語義）。
 
-所以：用 ROM Patcher JS / Flips / Lunar IPS 等工具，
-     直接用Rejoice_TC_v2.0.ips / Rejoice_SC_v2.0.ips 就行，唔使轉。
+◆ 用法一：ROM Patcher JS / Flips / Lunar IPS 等 patch 工具
 
-◆ 附帶嘅 *_delta.ips 係咩？
+    載入原版 ROM → 載入 Rejoice_TC_v2.0.ips（或 Rejoice_SC_v2.0.ips）→ 套用
 
-  Rejoice_TC_v2.0_delta.ips / Rejoice_SC_v2.0_delta.ips
-  → 用「相對位移（delta）」記錄 offset，即係每條記錄相對於上一條記錄嘅位移。
-  → 只有極少數會做 offset 累加嘅工具先食到，主流工具食唔到。
-  → 主流工具用 delta 版會整壞（ROM 唔會擴容，checksum 對唔上）。
-  → 保留喺度只為方便特殊工具 / 研究用，**一般用家唔使理**。
-
-IPS 記錄格式（兩種 offset 語義，格式一樣）：
-
-    3 bytes offset (24-bit big-endian)
-    2 bytes length
-    N bytes data
-    （length == 0 代表 RLE：2 bytes count + 1 byte value）
-    頭 5 bytes = "PATCH"，最後 3 bytes = "EOF"
-
-◆ 唔想用 patch 工具？用 ips_tool.py（無任何 dependency，python3 就行）
+◆ 用法二：ips_tool.py（無任何 dependency，python3 就行）
 
     python3 ips_tool.py apply "原版.sfc" Rejoice_TC_v2.0.ips 輸出.sfc
 
-  佢會自動判斷 absolute / delta 兩種 offset，兩邊都支援，
-  打之前亦會驗 ROM 標題、容量同 SNES checksum。
+    佢會先驗 ROM 標題同容量，打完再驗 SNES checksum。
 
-驗證（打完之後應該係）：
-  TC: 4,194,304 bytes, CRC32 8a35a80a, SHA256 00d6eb22...fdc8b
-  SC: 4,194,304 bytes, CRC32 7ad0d679, SHA256 c1c4fe79...c61da
+◆ 打完應該係
+
+  TC: 4,194,304 bytes, CRC32 8a35a80a, SHA256 00d6eb22da6ae7cb4ed8199f7c1ccfc1189f97d76a042499b1e2a016a94fdc8b
+  SC: 4,194,304 bytes, CRC32 7ad0d679, SHA256 c1c4fe7964e42ba9e868b1e8667441714b0169f3fe4a33947dcf9cf0b00c61da
+
+  ⚠️ 補丁會將 ROM 由 2 MB 擴容到 4 MB（新增嘅 2 MB 係漢化用嘅字型同程式），
+     所以輸出一定係 4,194,304 bytes。
 
 附帶嘅 .tbl 係字碼表（對照 / 二次翻譯用），唔係打補丁必需品。

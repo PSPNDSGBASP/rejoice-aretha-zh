@@ -40,11 +40,23 @@
 ⚠️ 如果你手上嘅 dump 係 `.smc` 有檔頭版本（1,572,864 + 512 = 1,573,376 bytes）或者
 CRC32 對唔上，補丁會打歪 —— 請先搵返無檔頭 LoROM 版本。
 
-## 2. ⚠️ offset 格式：主流工具全部用 absolute
+## 2. 打補丁：三個方法，揀一個
 
-呢兩個 `.ips` 用嘅係 **3-byte big-endian offset = 絕對位置（absolute）**。
+### 方法 A（推薦，唔使裝 patch 工具）
+將原版 ROM 同 `patches\` 入面嘅 `.ips` 放埋一齊，雙擊 `patches\打補丁.bat`，
+跟畫面指示入面即可。（需要 Windows 裝咗 Python 3；冇 Python 就用方法 B / C）
 
-**呢個唔係問題** —— 所有主流 patch 工具都用 absolute 語義，實測過：
+### 方法 B（command line，無任何 dependency）
+```bat
+python patches\ips_tool.py apply "原版.sfc" patches\Rejoice_TC_v2.0.ips 出爐.sfc
+python patches\ips_tool.py apply "原版.sfc" patches\Rejoice_SC_v2.0.ips 出爐.sfc
+```
+`ips_tool.py` 會先驗 ROM 標題同容量，打完再驗 SNES checksum。
+
+### 方法 C（用 ROM Patcher JS / Flips / Lunar IPS 等 patch 工具）
+直接載入 `patches\Rejoice_TC_v2.0.ips` 或 `patches\Rejoice_SC_v2.0.ips` 即可，
+**唔使轉任何格式**。呢啲工具全部用 absolute offset（3-byte big-endian 直接指向
+ROM 內嘅絕對位置），同我哋嘅補丁格式一致：
 
 | 工具 | offset 語義 | 打得啱？ |
 |---|---|---|
@@ -55,21 +67,8 @@ CRC32 對唔上，補丁會打歪 —— 請先搵返無檔頭 LoROM 版本。
 | fceugx / mGBA / VBA | absolute | ✅ |
 | `ravener/ips-patcher`（Python） | absolute | ✅ |
 
-✅ **用 ROM Patcher JS / Flips / Lunar IPS 直接拖 `Rejoice_TC_v2.0.ips` 或
-`Rejoice_SC_v2.0.ips` 就行，唔使轉格式。**
-
-`patches/` 內另外嗰兩個 `*_delta.ips` 係「相對位移（delta）」版本，
-只有極少數會做 offset 累加嘅特殊工具食到，主流工具用咗會整壞。
-一般用家唔使理，純粹為特殊工具 / 研究保留。
-
-記錄格式：
-
-- 3-byte big-endian offset
-- 2-byte length + payload（length == 0 → RLE：2-byte count + 1-byte value）
-- 頭 5 bytes `PATCH`、尾 3 bytes `EOF`
-
-`patches/ips_tool.py`（無任何 dependency）會**自動判斷** absolute / delta，
-兩種都支援，打之前亦會驗 ROM 標題、容量同 SNES checksum。
+記錄格式：3-byte big-endian offset + 2-byte length + payload
+（length == 0 → RLE：2-byte count + 1-byte value），頭 5 bytes `PATCH`、尾 3 bytes `EOF`。
 
 詳見 `patches/IPS格式說明.txt`。
 
@@ -129,7 +128,6 @@ Release 有 `rejoice-zh-win64-2lang-norom.zip`（**唔包含任何 ROM**）。
 
 | 路徑 | 內容 |
 |---|---|
-| `patches/` | TC / SC 兩個 IPS 補丁（absolute，主流工具直接用）+ 兩個 delta 版（`_delta.ips`，特殊工具用）、字碼表 `.tbl`、`ips_tool.py`、`IPS格式說明.txt` |
 | `docs/` | Windows 版說明、驗證記錄、截圖 |
 | `release/` | 免 ROM 版 Windows x64 zip（Release asset） |
 

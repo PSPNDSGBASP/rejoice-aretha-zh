@@ -1,20 +1,14 @@
 #!/usr/bin/env python3
 """IPS patch applier for the Rejoice Chinese patches (TC / SC).
 
-Two flavours of patch are supported and auto-detected:
-
-  * absolute-offset IPS  (Rejoice_TC_v2.0.ips / Rejoice_SC_v2.0.ips)
-      every record carries an ABSOLUTE 24-bit address.
-  * standard IPS         (Rejoice_TC_v2.0_std.ips / Rejoice_SC_v2.0_std.ips)
-      every record carries a RELATIVE 24-bit delta -- this is what
-      Floating IPS / Lunar IPS expect.
-
-Record layout in both cases:
-    3 bytes offset (24-bit big-endian)
+Record layout:
+    3 bytes offset (24-bit big-endian, absolute address in the target ROM)
     2 bytes length
     N bytes data
     length == 0 means an RLE record: 2 bytes count + 1 byte value
     file starts with "PATCH" and ends with "EOF"
+
+No third-party dependencies -- python3 only.
 
 Usage:
     python3 ips_tool.py apply <base.sfc> <patch.ips> <out.sfc>
@@ -54,12 +48,12 @@ def parse_ips(path):
     return recs, d
 
 
-def build(base, recs, relative):
+def build(base, recs, cumulative):
     out = bytearray(base)
     prev = 0
     maxend = 0
     for off, data in recs:
-        addr = ((prev + off) & 0xFFFFFF) if relative else off
+        addr = ((prev + off) & 0xFFFFFF) if cumulative else off
         out[addr:addr + len(data)] = data
         maxend = max(maxend, addr + len(data))
         prev = addr
@@ -82,11 +76,17 @@ def looks_valid(rom):
 
 
 def apply_ips(base, path):
+    """Apply an IPS patch and validate the result.
+
+    Offsets are absolute. As a safety net, if the absolute interpretation
+    does not produce a valid ROM the cumulative interpretation is tried too
+    (some third-party patches in the wild use it).
+    """
     recs, _ = parse_ips(path)
-    for relative in (False, True):
-        rom = build(base, recs, relative)
+    for cumulative in (False, True):
+        rom = build(base, recs, cumulative)
         if looks_valid(rom):
-            return rom, ("relative" if relative else "absolute")
+            return rom, ("cumulative" if cumulative else "absolute")
     return build(base, recs, False), "absolute"
 
 
