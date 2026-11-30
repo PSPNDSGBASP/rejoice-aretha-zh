@@ -8,7 +8,18 @@
 | 繁體中文 | `patches/Rejoice_TC_v2.0.ips` | `8a35a80a` | `00d6eb22da6ae7cb4ed8199f7c1ccfc1189f97d76a042499b1e2a016a94fdc8b` |
 | 简体中文 | `patches/Rejoice_SC_v2.0.ips` | `7ad0d679` | `c1c4fe7964e42ba9e868b1e8667441714b0169f3fe4a33947dcf9cf0b00c61da` |
 
-![繁簡對照](docs/screenshots/繁簡中文對照_對白.png)
+### 漢化效果
+
+**6 場景繁簡對照**（同一個 frame index，上繁下簡）：
+
+![繁簡對照](docs/screenshots/繁簡中文對照_對白6場景.png)
+
+| 繁體中文 | 简体中文 |
+|---|---|
+| ![繁體](docs/screenshots/繁體中文_對白放大.png) | ![简体](docs/screenshots/简体中文_對白放大.png) |
+| ![繁體2](docs/screenshots/繁體中文_對白放大2.png) | ![简体2](docs/screenshots/简体中文_對白放大2.png) |
+
+繁簡差異例子：讓/让、說/说、無關緊要/无关紧要、妳/你、王國/王国、擺布/摆布。
 
 ---
 
